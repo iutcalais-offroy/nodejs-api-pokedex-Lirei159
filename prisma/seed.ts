@@ -5,11 +5,29 @@ import {prisma} from "../src/database";
 import {CardModel} from "../src/generated/prisma/models/Card";
 import {PokemonType} from "../src/generated/prisma/enums";
 
+// fonction pour mélanger les cartes présentes, renvoie un tableau de cartes
+function getRandomCards(cards: CardModel[], count: number): CardModel[] {
+    const possibleCards = [...cards];
+    const result: CardModel[] = [];
+    // boucle pour qui donne 10 cartes aléatoires, /!\ SANS REMISE
+    for (let i = 0; i < count; i++) {
+        const randomIndex = Math.floor(Math.random() * possibleCards.length);
+        result.push(possibleCards[randomIndex]);
+        possibleCards.splice(randomIndex, 1);
+    }
+    return result;
+}
+
+
+
 async function main() {
     console.log("🌱 Starting database seed...");
 
+    await prisma.deckCard.deleteMany();
+    await prisma.deck.deleteMany();
     await prisma.card.deleteMany();
     await prisma.user.deleteMany();
+
 
     const hashedPassword = await bcrypt.hash("password123", 10);
 
@@ -57,6 +75,39 @@ async function main() {
     );
 
     console.log(`✅ Created ${pokemonData.length} Pokemon cards`);
+
+    // Création du deck de red 
+    const redDeck = await prisma.deck.create({
+    data: {
+        name: "Starter Deck",
+        userId: redUser.id,
+        },
+    });
+    // init les cartes dans le deck de red
+    const redCards = getRandomCards(createdCards, 10);
+    await prisma.deckCard.createMany({
+        data: redCards.map((card) => ({
+            deckId: redDeck.id,
+            cardId: card.id,
+        })),
+    });
+
+    // Création du deck de blue
+    const blueDeck = await prisma.deck.create({
+    data: {
+        name: "Starter Deck",
+        userId: blueUser.id,
+        },
+    });
+    // init les cartes dans le deck de blue
+    const blueCards = getRandomCards(createdCards, 10);
+    await prisma.deckCard.createMany({
+        data: blueCards.map((card) => ({
+            deckId: blueDeck.id,
+            cardId: card.id,
+        })),
+    });
+
 
     console.log("\n🎉 Database seeding completed!");
 }
