@@ -2,6 +2,7 @@ import {createServer} from "http";
 import {env} from "./env";
 import express from "express";
 import cors from "cors";
+import authRoutes from "./routes/auth";
 
 // Create Express app
 export const app = express();
@@ -18,6 +19,9 @@ app.use(express.json());
 
 // Serve static files (Socket.io test client)
 app.use(express.static('public'));
+
+// routes
+app.use("/api/auth", authRoutes);
 
 // Health check endpoint
 app.get("/api/health", (_req, res) => {
