@@ -6,6 +6,19 @@ interface JwtPayload {
   email: string
 }
 
+/**
+ * Middleware to protect routes with JWT authentication.
+ *
+ * It expects an Authorization header with format `Bearer <token>`.
+ * On success, the decoded payload is attached to `req.user`.
+ *
+ * @param req - Express request object. May gain `user` property.
+ * @param res - Express response object used for error responses.
+ * @param next - Callback to continue processing when authentication succeeds.
+ * @returns {Response|void} A 401 response for missing/invalid tokens or
+ *   nothing when the middleware calls `next()`.
+ * @throws {Error} None, errors are caught and converted to 401 responses.
+ */
 export function authMiddleware(
   req: Request & { user?: JwtPayload },
   res: Response,

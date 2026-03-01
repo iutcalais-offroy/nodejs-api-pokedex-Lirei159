@@ -5,6 +5,17 @@ import { prisma } from '../database'
 
 const router = Router()
 
+/**
+ * POST /api/auth/sign-up
+ * Register a new user account.
+ * Requires `email`, `username` and `password` in the request body.
+ * Returns a JWT token and the created user profile on success.
+ *
+ * @param req - Express request containing { email, username, password }
+ * @param res - Express response used to return status and json payload
+ * @returns {Promise<Response>} 201 with token/user or appropriate error code
+ * @throws {Error} when database or hashing operations fail
+ */
 router.post('/sign-up', async (req, res) => {
   try {
     const { email, username, password } = req.body
@@ -50,6 +61,16 @@ router.post('/sign-up', async (req, res) => {
   }
 })
 
+/**
+ * POST /api/auth/sign-in
+ * Authenticate existing user with email and password.
+ * On success returns JWT token and user information.
+ *
+ * @param req - Express request with { email, password }
+ * @param res - Express response for token or error
+ * @returns {Promise<Response>} 200 with token/user or 400/401/500 on failure
+ * @throws {Error} if a database error occurs
+ */
 router.post('/sign-in', async (req, res) => {
   try {
     const { email, password } = req.body
